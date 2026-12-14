@@ -122,3 +122,14 @@ bool RobotFactory::CheckNormalCell(PlayingField& board_game,
     const PlayingCell& cell = board_game.GetCell(x_curr, y_curr);
     return cell.IsFree() && cell.IsGoodForStep(); 
 }
+
+
+
+int RobotFactory::GetX() const {return x_;}
+int RobotFactory::GetY() const {return y_; }
+int RobotFactory::GetIntervalSpawn() const {return interval_spawn_; }
+int RobotFactory::GetTurnsUntilSpawn() const {return turns_until_spawn_; }
+const Robot& RobotFactory::GetEnemyTemplate() const {return enemy_template_; }
+void RobotFactory::SetTurnsUntilSpawn(int turns) {
+    if (turns >= 0) turns_until_spawn_ = turns; 
+}

@@ -27,6 +27,9 @@ class PlayingField{
       void KillRobotCoord(int x, int y);
       void ToggleRenderMode();
       int GetRenderMode() const;
+      void Reset(int lenght, int height); 
+      void AddCellStatus(int x, int y, IStatus* status); 
+      void SetRenderMode(int mode);
 
     private:
       int num_cell_length_ = 0;

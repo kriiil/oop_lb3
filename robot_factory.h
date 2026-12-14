@@ -14,6 +14,13 @@ class RobotFactory{
             std::vector<Robot> &enemies_storage);
         void OnTurn(PlayingField& board_game, std::vector<Robot*> &enemies,
             std::vector<Robot> &enemies_storage);
+
+        int GetX() const;
+        int GetY() const;
+        int GetIntervalSpawn() const;
+        int GetTurnsUntilSpawn() const;
+        const Robot& GetEnemyTemplate() const;
+        void SetTurnsUntilSpawn(int turns);
     private: 
         int x_ = 0;
         int y_ = 0;

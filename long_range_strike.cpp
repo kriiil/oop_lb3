@@ -65,7 +65,9 @@ std::string LongRangeStrike::GetName() const {
 
 bool LongRangeStrike::Upgrade(){ 
     damage_+=up_;
+    ++upgrade_count_;
     return true;
 }
 
 bool LongRangeStrike::RequiresCoord() const {return true;}
+int LongRangeStrike::GetUpgradeCount() const{return upgrade_count_; }

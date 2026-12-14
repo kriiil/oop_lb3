@@ -27,6 +27,7 @@ class PlayingCell{
       bool GetExplored() const;
       bool GetVisible() const;
       int GetFactoryPart() const;
+      const std::vector<IStatus*>& GetStatuses() const;
 
     private:
       int factory_part_ = -1;

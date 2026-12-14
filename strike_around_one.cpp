@@ -48,7 +48,9 @@ std::string StrikeAroundOne::GetName() const {
 
 bool StrikeAroundOne::Upgrade(){
     distance_+= up_;
+    ++upgrade_count_;
     return true; 
 }
 
 bool StrikeAroundOne::RequiresCoord() const {return false;}
+int StrikeAroundOne::GetUpgradeCount() const {return upgrade_count_; }

@@ -57,7 +57,9 @@ bool TeleportationAbility::Upgrade(){
     if (cost_ - up_>= MIN_COST){
         cost_-=up_; 
     }else { cost_ = MIN_COST; }
+    ++upgrade_count_;
     return true; 
 }
 
 bool TeleportationAbility::RequiresCoord() const{return true;}
+int TeleportationAbility::GetUpgradeCount() const { return upgrade_count_; }

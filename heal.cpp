@@ -37,7 +37,9 @@ std::string HealAbility::GetName() const {
 
 bool HealAbility::Upgrade(){
   heal_amount_+= up_;
+  ++upgrade_count_;
   return true;
 }
 
 bool HealAbility::RequiresCoord() const { return false; }
+int HealAbility::GetUpgradeCount() const {return upgrade_count_; }

@@ -27,8 +27,12 @@ class Robot{
       void ChangeSpeed(int new_speed);
       void ChangeMaxSpeed(int new_max_speed);
       void ChangeVisionDistance(int new_vision_distance);
+      void ClearAbilities();
+      void ChangeRank(int new_rank);
+      void ChangeExperience(int new_exp);
 
       void InterplayWithOtherRobot(int num_damage, Robot* target);
+
 
       void AddAbility(IAbility* ability);
       bool HasAbility(const std::string& name) const;
@@ -81,7 +85,7 @@ class Robot{
       int vision_distance_ = 0;
       std::vector <IAbility*> abilities_;
       int rank_ = 1;
-      int experience_; 
+      int experience_ = 0; 
       std::vector <IStatus*> statuses_;
 
       void CheckNegative(int value) const;

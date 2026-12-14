@@ -1,8 +1,7 @@
 #include <cmath>
-#include <conio.h>
 #include <algorithm>
 #include "game_cycle.h"
-#include "field_render.h"
+#include "input_system.h"
 
 GameCycle::GameCycle(PlayingField& board, Robot* player, std::vector<Robot*>& enemies, 
                     std::vector<Robot*>& friends,std::vector<IAbility*>& abilities_pool) 
@@ -16,9 +15,6 @@ void GameCycle::EnergyRegeneration(Robot* curr_robot){
     curr_robot->ChangeEnergy(energy + static_cast<int>(std::round(energy*0.2)));
 }
 
-char GameCycle::GetKeyPress() {
-    return _getch();
-}
 
 int GameCycle::NumberOfLiveEnemies() const{
     int numbers_enemy = GetSizeEnemy();
@@ -36,21 +32,18 @@ int GameCycle::NumberOfLiveFriends() const{
     return numbers_friends;
 }
 
-bool GameCycle::PlayerRobotCycle() {
+bool GameCycle::PlayerRobotCycle(Command cmd) {
     if (player_robot_ == nullptr || player_robot_->GetHealth() <= 0) {
       return false;
     }
 
-    char press = GetKeyPress();
     int x_curr = player_robot_->GetX();
     int y_curr = player_robot_->GetY();
     bool res = false;
 
-    if (press == 'Q' || press == 'q') {
-      exit(0);
-    } else if (press == 'E' || press == 'e') {
-      return HandlePlayerAbilityAction();
-    }else if (press == 'M' || press == 'm') {
+    if (cmd == Command::Quit) {
+      return false; 
+    }else if (cmd == Command::ToggleRender) {
       game_board_.ToggleRenderMode();
       return true;
     }
@@ -58,13 +51,13 @@ bool GameCycle::PlayerRobotCycle() {
     if (!player_robot_->CanMove()) {
       player_robot_->ChangeSpeed(0);
       res = true;
-    } else if (press == 'W' || press == 'w') {
+    } else if (cmd == Command::MoveUp) {
       res = game_board_.MoveRobot(*player_robot_, x_curr, y_curr - 1);
-    } else if (press == 'A' || press == 'a') {
+    } else if (cmd == Command::MoveLeft) {
       res = game_board_.MoveRobot(*player_robot_, x_curr - 1, y_curr);
-    } else if (press == 'S' || press == 's') {
+    } else if (cmd == Command::MoveDown) {
       res = game_board_.MoveRobot(*player_robot_, x_curr, y_curr + 1);
-    } else if (press == 'D' || press == 'd') {
+    } else if (cmd == Command::MoveRight) {
       res = game_board_.MoveRobot(*player_robot_, x_curr + 1, y_curr);
     }
 
@@ -265,59 +258,19 @@ int GameCycle::FindBestStep(const int min_value[4]) const{
     } return min_index;        
 }
 
-bool GameCycle::HandlePlayerAbilityAction() { 
+bool GameCycle::UsePlayerAbility(size_t ability_index, int dir_x, int dir_y) {
   if (player_robot_ == nullptr || !player_robot_->HasAbility()) {
     return false;
   }
 
-  size_t ability_index = 0;
-  size_t count = player_robot_->GetAbilitiesCount();
-
-  if (count > 1) {
-    FieldRender render;
-    render.DrawAbilityCastSelection(*player_robot_);
-
-    char key = GetKeyPress();
-    if (key >= '1' && key <= '4') {
-      size_t chosen_index = key - '1';
-      if (chosen_index < count) {
-        ability_index = chosen_index;
-      } else {
-        return false;
-      }
-    } else {
-      return false;
-    }
-  }
-
   IAbility* ability = player_robot_->GetAbility(ability_index);
-  if (ability == nullptr || player_robot_->GetEnergy() < ability->GetEnergyApply()) {
+  if (ability == nullptr ||
+      player_robot_->GetEnergy() < ability->GetEnergyApply()) {
     return false;
   }
 
-  int x = 0; 
-  int y = 0;
-
-  if (ability->RequiresCoord()) {
-    char curr_key = GetKeyPress();
-    if (curr_key == 'W' || curr_key == 'w') { 
-      x = 0;
-      y = -1;
-    } else if (curr_key == 'S' || curr_key == 's') {
-      x = 0;
-      y = 1;
-    } else if (curr_key == 'A' || curr_key == 'a') {
-      x = -1; 
-      y = 0;
-    } else if (curr_key == 'D' || curr_key == 'd') {
-      x = 1; 
-      y = 0;
-    } else { 
-      return false; 
-    }
-  }
-
-  bool success = player_robot_->UseAbility(game_board_, x, y, ability_index); 
+  bool success =
+      player_robot_->UseAbility(game_board_, dir_x, dir_y, ability_index);
   if (success) {
     int px = player_robot_->GetX();
     int py = player_robot_->GetY();
@@ -327,87 +280,44 @@ bool GameCycle::HandlePlayerAbilityAction() {
   return success;
 }
 
-void GameCycle::ChooseInitialPlayerAbility() {
-  if (player_robot_ == nullptr || available_abilities_pool_.empty()) return;
-
-  FieldRender render;
-  render.DrawStartAbilityMenu();
-
-  size_t selected_index = available_abilities_pool_.size();
-  while (selected_index >= available_abilities_pool_.size()) {
-    char key = GetKeyPress();
-    if (key >= '1' && key <= '9') {
-      size_t index = key - '1';
-      if (index < available_abilities_pool_.size()) {
-        selected_index = index;
-      }
-    }
+void GameCycle::ChooseInitialPlayerAbility(size_t selected_index) {
+  if (player_robot_ == nullptr ||
+      selected_index >= available_abilities_pool_.size()) {
+    return;
   }
-
   player_robot_->AddAbility(available_abilities_pool_[selected_index]);
 }
 
-void GameCycle::ProcessLevelUp(int health_bonus, int attack_bonus, int energy_bonus) {
-if (player_robot_ == nullptr) return;
+void GameCycle::ApplyRankStats(int health_bonus, int attack_bonus,
+                               int energy_bonus) {
+  if (player_robot_ == nullptr) return;
+  player_robot_->ApplyRankStatsUpgrade(health_bonus, attack_bonus,
+                                       energy_bonus);
+}
 
-  player_robot_->ApplyRankStatsUpgrade(health_bonus, attack_bonus, energy_bonus);
+std::vector<IAbility*> GameCycle::GetUnlearnedAbilities() const {
+  std::vector<IAbility*> unlearned;
+  if (player_robot_ == nullptr) return unlearned;
 
-  FieldRender render;
-  bool can_learn_new = (player_robot_->GetAbilitiesCount() < available_abilities_pool_.size());
-  render.DrawLevelUpMenu(can_learn_new);
-
-  char choice = '2';
-  if (can_learn_new) {
-    choice = GetKeyPress(); 
-    while (choice != '1' && choice != '2') {
-      choice = GetKeyPress(); 
+  for (IAbility* ability : available_abilities_pool_) {
+    if (ability != nullptr &&
+        !player_robot_->HasAbility(ability->GetName())) {
+      unlearned.push_back(ability);
     }
-  } else {
-    GetKeyPress(); 
   }
+  return unlearned;
+}
 
-  if (choice == '1') {
-    std::vector<IAbility*> unlearned;
-    for (IAbility* ability : available_abilities_pool_) {
-      if (ability != nullptr && !player_robot_->HasAbility(ability->GetName())) {
-        unlearned.push_back(ability);
-      }
-    }
+void GameCycle::LearnNewAbility(IAbility* ability) {
+  if (player_robot_ == nullptr || ability == nullptr) return;
+  player_robot_->AddAbility(ability);
+}
 
-    if (!unlearned.empty()) {
-      render.DrawAvailableAbilities(unlearned);
-      size_t selected = unlearned.size();
-      while (selected >= unlearned.size()) {
-        char key = GetKeyPress();
-        if (key >= '1' && key <= '9') {
-          size_t index = key - '1';
-          if (index < unlearned.size()) {
-            selected = index;
-          }
-        }
-      }
-      player_robot_->AddAbility(unlearned[selected]);
-    }
-  } else {
-    render.DrawCurrentAbilities(*player_robot_);
-    size_t count = player_robot_->GetAbilitiesCount();
-    if (count == 0) return;
-
-    size_t selected = count;
-    while (selected >= count) {
-      char key = GetKeyPress();
-      if (key >= '1' && key <= '9') {
-        size_t index = key - '1';
-        if (index < count) {
-          selected = index;
-        }
-      }
-    }
-    
-    IAbility* ability_to_upgrade = player_robot_->GetAbility(selected);
-    if (ability_to_upgrade != nullptr) {
-      ability_to_upgrade->Upgrade();
-    }
+void GameCycle::UpgradePlayerAbility(size_t selected_index) {
+  if (player_robot_ == nullptr) return;
+  IAbility* ability_to_upgrade = player_robot_->GetAbility(selected_index);
+  if (ability_to_upgrade != nullptr) {
+    ability_to_upgrade->Upgrade();
   }
 }
 

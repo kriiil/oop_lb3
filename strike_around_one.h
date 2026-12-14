@@ -13,11 +13,13 @@ class StrikeAroundOne: public IAbility{
       virtual std::string GetName() const override;
       bool RequiresCoord() const override;
       virtual bool Upgrade() override;
+      int GetUpgradeCount() const override;
     private:
       int damage_;
       int cost_;
       int up_;
       int distance_ = 1;
+      int upgrade_count_ = 0;
 };
 
 #endif

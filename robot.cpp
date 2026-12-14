@@ -96,6 +96,19 @@ void Robot::ChangeVisionDistance(int new_vision_distance){
     vision_distance_ = new_vision_distance;
 }
 
+void Robot::ClearAbilities(){
+  abilities_.clear();
+}
+void Robot::ChangeRank(int new_rank){
+    CheckNegative(new_rank);
+    rank_ = new_rank; 
+    
+}
+void Robot::ChangeExperience(int new_exp){
+    CheckNegative(new_exp);
+    experience_ = new_exp; 
+}
+
 void Robot::InterplayWithOtherRobot(int num_damage, Robot* curr){
     if (curr == nullptr) return;
 
@@ -248,6 +261,7 @@ int Robot::GetQuantityForNextRank() const { return quantity_for_next_rank_; }
 const std::vector<IStatus*>& Robot::GetStatuses() const {
   return statuses_;
 }
+
 
 void Robot::CheckNegative(int value) const{
     if (value < 0){

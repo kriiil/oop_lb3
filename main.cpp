@@ -1,11 +1,6 @@
-#include "robot.h"
-#include "field_render.h"
-#include "playing_field.h"
-#include "game_cycle.h"
-#include "test_level.h"
-
+#include "game_menu.h"
 int main(){
-    TestLevel test_level; 
-    test_level.GoToPlay();
+    GameMenu menu; 
+    menu.Start();
     return 0;
 }

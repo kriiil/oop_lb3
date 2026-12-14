@@ -92,3 +92,4 @@ bool PlayingCell::GetExplored() const{ return is_explored_; }
 bool PlayingCell::GetVisible() const{return is_visible_;}
 int PlayingCell::GetFactoryPart() const {return factory_part_;}
 bool PlayingCell::HasStatuses() const { return !cell_statuses_.empty(); }
+const std::vector<IStatus*>& PlayingCell::GetStatuses() const {return cell_statuses_; }

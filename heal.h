@@ -13,10 +13,12 @@ class HealAbility: public IAbility{
       virtual std::string GetName() const override;
       bool RequiresCoord() const override;
       virtual bool Upgrade() override;
+      int GetUpgradeCount() const override;
     private:
       int heal_amount_; 
       int cost_; 
       int up_;
+      int upgrade_count_ = 0;
 };
 
 #endif

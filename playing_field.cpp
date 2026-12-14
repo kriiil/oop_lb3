@@ -142,3 +142,26 @@ void PlayingField::ToggleRenderMode() {
     render_mode_ = (render_mode_ + 1) % 4; }
     
 int PlayingField::GetRenderMode() const { return render_mode_; }
+
+void PlayingField::Reset(int lenght, int height){
+    CheckNormalValue(lenght, kMinLength, kMaxLength);
+    num_cell_length_ = lenght;
+
+    CheckNormalValue(height, kMinHeight, kMaxHeight);
+    num_cell_height_ = height;
+
+    board_game_ = std::vector<std::vector<PlayingCell>>(num_cell_height_,
+        std::vector<PlayingCell>(num_cell_length_,PlayingCell(true,true,1)));
+}
+
+void PlayingField::AddCellStatus(int x, int y, IStatus* status){
+    if (CheckValidCoord(x,y)){
+        board_game_[y][x].AddStatus(status); 
+    }
+}
+
+void PlayingField::SetRenderMode(int mode){
+    if (mode >= 0 && mode <= 3){
+        render_mode_ = mode; 
+    }
+}

@@ -14,6 +14,7 @@ class IAbility{
     virtual std::string GetName() const = 0;
     virtual bool RequiresCoord() const = 0;
     virtual bool Upgrade() = 0;
+    virtual int GetUpgradeCount() const = 0;
 };
 
 #endif

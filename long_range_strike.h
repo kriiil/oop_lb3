@@ -14,12 +14,14 @@ class LongRangeStrike: public IAbility{
       virtual std::string GetName() const override;
       bool RequiresCoord() const override;
       virtual bool Upgrade() override;
+      int GetUpgradeCount() const override;
       private:
         int cost_;
         int damage_;
         int up_;
         int burn_damage_;     
         int burn_duration_;
+        int upgrade_count_ = 0;
 };
 
 #endif
